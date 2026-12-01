@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northstar Goods — Online Store</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Northstar Goods</h1>
+        <p class="subtitle">Everyday apparel, desk gear &amp; travel essentials</p>
+      </div>
+      <div class="badges">
+        <span class="badge">Host: <strong>{{ hostname }}</strong></span>
+        <span class="badge {{ 'badge-ok' if s3_configured else 'badge-local' }}">
+          S3: {{ 'Connected' if s3_configured else 'Local Mock' }}
+        </span>
+        <span class="badge {{ 'badge-ok' if sqs_configured else 'badge-local' }}">
+          SQS: {{ 'Connected' if sqs_configured else 'Local Mock' }}
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if notice %}
+    <div class="alert alert-success">{{ notice }}</div>
+    {% endif %}
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <section class="section">
+      <h2>Product Catalog</h2>
+      <div class="grid">
+        {% for product in products %}
+        <article class="card">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img">
+          <div class="card-body">
+            <div class="card-header">
+              <h3>{{ product.name }}</h3>
+              <span class="price">${{ '%.2f'|format(product.price) }}</span>
+            </div>
+            <p class="desc">{{ product.description }}</p>
+            <button
+              type="button"
+              class="btn btn-primary buy-btn"
+              data-product-id="{{ product.id }}"
+              data-product-name="{{ product.name }}"
+              data-product-price="{{ product.price }}"
+            >
+              Buy Now
+            </button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel">
+        <h2>Add New Product</h2>
+        <form action="{{ url_for('add_product') }}" method="POST" enctype="multipart/form-data" class="form">
+          <label>
+            Product Name
+            <input type="text" name="name" placeholder="e.g. Canvas Tote Bag" required maxlength="120">
+          </label>
+          <label>
+            Description
+            <textarea name="description" rows="2" placeholder="Short product description" required></textarea>
+          </label>
+          <label>
+            Price (USD)
+            <input type="number" name="price" step="0.01" min="0.01" placeholder="19.99" required>
+          </label>
+          <label>
+            Product Image (optional)
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp,.gif">
+          </label>
+          <button type="submit" class="btn btn-secondary">Save Product</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Recent Orders</h2>
+        {% if orders %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Product</th>
+                <th>Customer</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.product_name }} (${{ '%.2f'|format(order.product_price) }})</td>
+                <td>{{ order.customer_name }}<br><small>{{ order.customer_email }}</small></td>
+                <td><span class="status-pill">{{ order.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="muted">No orders yet. Click <strong>Buy Now</strong> on any product to place an order.</p>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+
+  <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Checkout</h3>
+        <button type="button" class="close-btn" onclick="closeCheckout()" aria-label="Close">&times;</button>
+      </div>
+      <p id="selectedProductText" class="muted"></p>
+      <form action="{{ url_for('checkout') }}" method="POST" class="form">
+        <input type="hidden" name="product_id" id="checkoutProductId">
+        <label>
+          Full Name
+          <input type="text" name="customer_name" placeholder="Jane Doe" required maxlength="120">
+        </label>
+        <label>
+          Email Address
+          <input type="email" name="customer_email" placeholder="jane@example.com" required maxlength="180">
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeCheckout()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll(".buy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openCheckout(
+          btn.dataset.productId,
+          btn.dataset.productName,
+          btn.dataset.productPrice
+        );
+      });
+    });
+
+    function openCheckout(id, name, price) {
+      document.getElementById("checkoutProductId").value = id;
+      document.getElementById("selectedProductText").textContent =
+        "Ordering: " + name + " ($" + Number(price).toFixed(2) + ")";
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.add("hidden");
+    }
+
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeCheckout();
+    });
+
+    if (window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+
+    document.querySelectorAll(".alert").forEach(function (el) {
+      setTimeout(function () {
+        el.style.display = "none";
+      }, 4000);
+    });
+  </script>
+</body>
+</html>
