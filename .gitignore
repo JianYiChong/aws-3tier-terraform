@@ -30,6 +30,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local planning & agent notes
-AGENTS.md
-PROJECT_PLAN.md
+# Markdown
+*.md
