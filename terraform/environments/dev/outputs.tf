@@ -62,3 +62,13 @@ output "asg_name" {
   description = "Auto Scaling Group name."
   value       = module.compute.asg_name
 }
+
+output "cloudtrail_name" {
+  description = "AWS CloudTrail audit trail name."
+  value       = module.monitoring.cloudtrail_name
+}
+
+output "cloudwatch_alarms" {
+  description = "CloudWatch alarm names."
+  value       = module.monitoring.alarm_names
+}

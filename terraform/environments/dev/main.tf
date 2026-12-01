@@ -70,3 +70,13 @@ module "compute" {
   s3_bucket_name            = module.s3.bucket_name
   sqs_queue_url             = module.sqs.queue_url
 }
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  project_name            = var.project_name
+  environment             = var.environment
+  alb_arn_suffix          = module.compute.alb_arn_suffix
+  target_group_arn_suffix = module.compute.target_group_arn_suffix
+  asg_name                = module.compute.asg_name
+}

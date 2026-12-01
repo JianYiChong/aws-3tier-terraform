@@ -57,6 +57,7 @@ jobs:
         with:
           working_directory: terraform
           soft_fail: true
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           additional_args: --minimum-severity HIGH
 
       - name: Configure AWS Credentials
