@@ -16,6 +16,8 @@ venv/
 !*.tfvars.example
 backend.hcl
 !backend.hcl.example
+*.zip
+lambda/order_processor/build/
 crash.log
 override.tf
 override.tf.json

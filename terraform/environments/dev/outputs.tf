@@ -72,3 +72,8 @@ output "cloudwatch_alarms" {
   description = "CloudWatch alarm names."
   value       = module.monitoring.alarm_names
 }
+
+output "lambda_function_name" {
+  description = "SQS order processor Lambda function name."
+  value       = module.lambda.function_name
+}

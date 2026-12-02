@@ -19,6 +19,7 @@ A reproducible, \$0.00 AWS Free-Tier 3-tier web application migrated to AWS usin
    │                                │                              │
    │  [ Private App Subnets ]       ▼ (HTTP :5000)                 │
    │    • Auto Scaling Group: EC2 (t3.micro) running Docker        │
+   │    • AWS Lambda (SQS Order Processor: PENDING -> CONFIRMED)   │
    │      (No Public IP | Outbound via NAT Instance + S3 Endpoint) │
    │                                │                              │
    │  [ Private DB Subnets ]        ▼ (PostgreSQL :5432)           │
@@ -52,7 +53,7 @@ A reproducible, \$0.00 AWS Free-Tier 3-tier web application migrated to AWS usin
 | **Database** | Single-AZ RDS PostgreSQL | Multi-AZ + Read Replica | Keeps cost at \$0.00; Multi-AZ and Read Replicas are the immediate production upgrade to eliminate DB SPOF and read bottlenecks. |
 | **NAT** | Free-Tier `t3.micro` NAT Instance | Managed NAT Gateway | Avoids ~\$32.40/mo fixed cost while preserving full 3-tier private subnet isolation. |
 | **Access** | AWS SSM Session Manager | Public Bastion Host (SSH) | Eliminates port `22` attack surface and SSH key management overhead. |
-| **Decoupling** | Amazon SQS (+ DLQ) | Synchronous Checkout | Prevents slow downstream processing from blocking user checkout requests under traffic spikes. |
+| **Decoupling** | Amazon SQS (+ DLQ) + AWS Lambda | Synchronous Checkout | Prevents slow background tasks from blocking user checkout; Lambda confirms orders (`PENDING` → `CONFIRMED`) asynchronously. |
 
 ---
 
