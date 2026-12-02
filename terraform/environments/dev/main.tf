@@ -80,3 +80,16 @@ module "monitoring" {
   target_group_arn_suffix = module.compute.target_group_arn_suffix
   asg_name                = module.compute.asg_name
 }
+
+module "lambda" {
+  source = "../../modules/lambda"
+
+  project_name             = var.project_name
+  environment              = var.environment
+  lambda_role_arn          = module.security.lambda_iam_role_arn
+  private_app_subnet_ids   = module.vpc.private_app_subnet_ids
+  lambda_security_group_id = module.security.lambda_security_group_id
+  sqs_queue_arn            = module.sqs.queue_arn
+  ssm_db_prefix            = module.rds.ssm_parameter_prefix
+  source_dir               = "${path.module}/../../../lambda/order_processor/build"
+}
