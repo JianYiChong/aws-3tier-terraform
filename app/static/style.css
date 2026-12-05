@@ -258,6 +258,11 @@ th, td {
   font-weight: 600;
 }
 
+.status-confirmed {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.9rem;

@@ -74,6 +74,13 @@ def get_products():
     return jsonify({"products": products}), 200
 
 
+@app.route("/orders", methods=["GET"])
+def get_orders():
+    """Return the most recent orders as JSON for live status polling."""
+    ensure_db_initialized()
+    return jsonify({"orders": list_recent_orders()}), 200
+
+
 @app.route("/products", methods=["POST"])
 def add_product():
     """Create a product and optionally upload its image to Amazon S3."""

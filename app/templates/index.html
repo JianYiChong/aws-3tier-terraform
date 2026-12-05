@@ -99,11 +99,15 @@
             </thead>
             <tbody>
               {% for order in orders %}
-              <tr>
+              <tr data-order-id="{{ order.id }}" data-order-status="{{ order.status }}">
                 <td>#{{ order.id }}</td>
                 <td>{{ order.product_name }} (${{ '%.2f'|format(order.product_price) }})</td>
                 <td>{{ order.customer_name }}<br><small>{{ order.customer_email }}</small></td>
-                <td><span class="status-pill">{{ order.status }}</span></td>
+                <td>
+                  <span class="status-pill {{ 'status-confirmed' if order.status == 'CONFIRMED' else '' }}">
+                    {{ order.status }}
+                  </span>
+                </td>
               </tr>
               {% endfor %}
             </tbody>
@@ -176,6 +180,39 @@
         el.style.display = "none";
       }, 4000);
     });
+
+    (function pollPendingOrders() {
+      var hasPending = document.querySelector('tr[data-order-status="PENDING"]');
+      if (!hasPending) return;
+
+      var attempts = 0;
+      var timer = setInterval(function () {
+        attempts += 1;
+        fetch("{{ url_for('get_orders') }}")
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (!data || !data.orders) return;
+            var stillPending = false;
+            data.orders.forEach(function (order) {
+              var row = document.querySelector('tr[data-order-id="' + order.id + '"]');
+              if (!row) return;
+              row.setAttribute("data-order-status", order.status);
+              var pill = row.querySelector(".status-pill");
+              if (pill) {
+                pill.textContent = order.status;
+                if (order.status === "CONFIRMED") {
+                  pill.classList.add("status-confirmed");
+                }
+              }
+              if (order.status === "PENDING") stillPending = true;
+            });
+            if (!stillPending || attempts >= 30) clearInterval(timer);
+          })
+          .catch(function () {
+            if (attempts >= 30) clearInterval(timer);
+          });
+      }, 2000);
+    })();
   </script>
 </body>
 </html>
