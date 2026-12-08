@@ -191,6 +191,10 @@ resource "aws_autoscaling_group" "app" {
     value               = "${local.name_prefix}-app-ec2"
     propagate_at_launch = true
   }
+
+  lifecycle {
+    ignore_changes = [desired_capacity]
+  }
 }
 
 resource "aws_autoscaling_policy" "cpu_target" {
